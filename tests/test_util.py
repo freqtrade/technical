@@ -54,6 +54,17 @@ def test_resampled_merge(testdata_1m_btc):
     assert merged.loc[merged["date"] == "2017-11-14 22:58:00", "resample_5_date"].iloc[0] == date
 
 
+def test_resampled_merge_preserves_resampled_candles(testdata_1m_btc):
+    resampled = resample_to_interval(testdata_1m_btc, 5)
+    expected = resampled.copy()
+
+    first = resampled_merge(testdata_1m_btc, resampled)
+    second = resampled_merge(testdata_1m_btc, resampled)
+
+    pd.testing.assert_frame_equal(resampled, expected)
+    pd.testing.assert_frame_equal(second, first)
+
+
 def test_resampled_merge_contains_indicator(testdata_1m_btc):
     resampled = resample_to_interval(testdata_1m_btc, 5)
     resampled["cmf"] = chaikin_money_flow(resampled, 5)
