@@ -5,7 +5,7 @@ pytest-cov==7.1.0
 pytest-mock==3.17.0
 pytest-random-order==1.2.0
 # Pytest snapshots
-syrupy==7.0.3
+syrupy==7.0.4
 
 ruff==0.17.6
 isort==9.0.2
