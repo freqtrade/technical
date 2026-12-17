@@ -85,8 +85,8 @@ def resampled_merge(original: DataFrame, resampled: DataFrame, fill_na=True):
     if original_int < resampled_int:
         # Subtract "small" timeframe so merging is not delayed by 1 small candle.
         # Detailed explanation in https://github.com/freqtrade/freqtrade/issues/4073
-        resampled["date_merge"] = (
-            resampled["date"] + to_timedelta(resampled_int, "m") - to_timedelta(original_int, "m")
+        resampled = resampled.assign(
+            date_merge=resampled["date"] + to_timedelta(resampled_int - original_int, "m")
         )
     else:
         raise ValueError(
