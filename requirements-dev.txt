@@ -7,7 +7,7 @@ pytest-random-order==1.2.0
 # Pytest snapshots
 syrupy==7.0.4
 
-ruff==0.17.6
+ruff==0.17.7
 isort==9.0.2
 codespell==2.4.3
 
