@@ -1,7 +1,10 @@
+import numpy as np
 import pytest
 from pandas import DataFrame, Series
 
 import technical.indicators as ftt
+from technical.bouncyhouse import bounce
+from technical.candles import heikinashi
 from tests.helpers import indicator_case
 
 
@@ -54,6 +57,9 @@ from tests.helpers import indicator_case
         indicator_case(ftt.williams_percent, "series"),
         indicator_case(ftt.supertrend, "tuple"),
         indicator_case(ftt.rma, "series", 14),
+        indicator_case(heikinashi, "new_df"),
+        # Level is chosen to contain bounces in both directions
+        indicator_case(bounce, "ndarray", 0.0026),
     ],
 )
 def test_indicators_generic_interface(
@@ -93,6 +99,17 @@ def test_indicators_generic_interface(
         # Indicator columns are added to the input - the snapshot pins the exact column names.
         default_columns = ["date", "open", "high", "low", "close", "volume"]
         assert all(x in res.columns for x in default_columns)
+    elif responsetype == "new_df":
+        # Result is a new dataframe, which doesn't contain the input columns
+        assert isinstance(res, DataFrame)
+        assert len(res) == 1000
+        assert res.index.equals(input_df.index)
+        final_result = input_df.join(res.add_prefix(f"{function.__name__}_"))
+    elif responsetype == "ndarray":
+        assert isinstance(res, np.ndarray)
+        assert len(res) == 1000
+        final_result = input_df
+        final_result.loc[:, function.__name__] = res
     else:
         assert False
 
