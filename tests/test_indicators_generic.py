@@ -2,7 +2,7 @@ import pytest
 from pandas import DataFrame, Series
 
 import technical.indicators as ftt
-from technical.bouncyhouse import bounce
+from technical.bouncyhouse import bounce, touches
 from technical.candles import heikinashi
 from tests.helpers import indicator_case
 
@@ -57,8 +57,9 @@ from tests.helpers import indicator_case
         indicator_case(ftt.supertrend, "tuple"),
         indicator_case(ftt.rma, "series", 14),
         indicator_case(heikinashi, "new_df"),
-        # Level is chosen to contain bounces in both directions
+        # Level is chosen to contain touches and bounces in both directions
         indicator_case(bounce, "series", 0.0026),
+        indicator_case(touches, "series", 0.0026),
     ],
 )
 def test_indicators_generic_interface(
