@@ -3,7 +3,7 @@ helper file for calculating touches and bounces of or under supports and resista
 """
 
 import numpy as np
-from pandas import DataFrame
+from pandas import DataFrame, Series
 
 
 def _touch(high, low, level, open, close):
@@ -41,7 +41,7 @@ def _bounce(open, close, level, previous_touch):
         return 0
 
 
-def bounce(dataframe: DataFrame, level):
+def bounce(dataframe: DataFrame, level) -> Series:
     """
 
     :param dataframe:
@@ -52,16 +52,14 @@ def bounce(dataframe: DataFrame, level):
      -1 if it bounces below
     """
 
-    from scipy.ndimage.interpolation import shift
-
     open = dataframe["open"]
     close = dataframe["close"]
-    touch = shift(touches(dataframe, level), 1, cval=np.nan)
+    touch = touches(dataframe, level).shift(1)
 
-    return np.vectorize(_bounce)(open, close, level, touch)
+    return Series(np.vectorize(_bounce)(open, close, level, touch), index=dataframe.index)
 
 
-def touches(dataframe: DataFrame, level):
+def touches(dataframe: DataFrame, level) -> Series:
     """
     :param dataframe: our incoming dataframe
     :param level: where do we want to calculate the touches
@@ -78,4 +76,4 @@ def touches(dataframe: DataFrame, level):
     high = dataframe["high"]
     low = dataframe["low"]
 
-    return np.vectorize(_touch)(high, low, level, open, close)
+    return Series(np.vectorize(_touch)(high, low, level, open, close), index=dataframe.index)

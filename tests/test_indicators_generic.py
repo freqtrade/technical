@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 from pandas import DataFrame, Series
 
@@ -59,7 +58,7 @@ from tests.helpers import indicator_case
         indicator_case(ftt.rma, "series", 14),
         indicator_case(heikinashi, "new_df"),
         # Level is chosen to contain bounces in both directions
-        indicator_case(bounce, "ndarray", 0.0026),
+        indicator_case(bounce, "series", 0.0026),
     ],
 )
 def test_indicators_generic_interface(
@@ -105,11 +104,6 @@ def test_indicators_generic_interface(
         assert len(res) == 1000
         assert res.index.equals(input_df.index)
         final_result = input_df.join(res.add_prefix(f"{function.__name__}_"))
-    elif responsetype == "ndarray":
-        assert isinstance(res, np.ndarray)
-        assert len(res) == 1000
-        final_result = input_df
-        final_result.loc[:, function.__name__] = res
     else:
         assert False
 

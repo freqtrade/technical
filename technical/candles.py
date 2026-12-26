@@ -1,41 +1,26 @@
 import numpy as np
 import pandas as pd
-from scipy.ndimage import shift
+import talib
 
 
 def heikinashi(bars):
     """
     Heikin Ashi calculation: https://school.stockcharts.com/doku.php?id=chart_analysis:heikin_ashi
 
-    ha_open calculation based on: https://stackoverflow.com/a/55110393
-    ha_open = [ calculate first record ][ append remaining records with list comprehension method ]
-    list comprehension method is significantly faster as a for loop
-
-    result:
-    ha_open[0] =  (bars.open[0] + bars.close[0]) / 2
-    ha_open[1] = (ha_open[0] + ha_close[0]) / 2
-    ...
-    ha_open[last] = ha_open[len(bars)-1] + ha_close[len(bars)-1]) / 2
+    Uses ta-lib's HA for the candles, and adds a few helper columns.
     """
 
-    bars = bars.copy()
-
-    bars.loc[:, "ha_close"] = bars.loc[:, ["open", "high", "low", "close"]].mean(axis=1)
-
-    ha_open = [(bars.open[0] + bars.close[0]) / 2]
-    [ha_open.append((ha_open[x] + bars.ha_close[x]) / 2) for x in range(len(bars) - 1)]
-    bars["ha_open"] = ha_open
-
-    bars.loc[:, "ha_high"] = bars.loc[:, ["high", "ha_open", "ha_close"]].max(axis=1)
-    bars.loc[:, "ha_low"] = bars.loc[:, ["low", "ha_open", "ha_close"]].min(axis=1)
+    ha_open, ha_high, ha_low, ha_close = talib.HA(
+        bars["open"], bars["high"], bars["low"], bars["close"]
+    )
 
     result = pd.DataFrame(
         index=bars.index,
         data={
-            "open": bars["ha_open"],
-            "high": bars["ha_high"],
-            "low": bars["ha_low"],
-            "close": bars["ha_close"],
+            "open": ha_open,
+            "high": ha_high,
+            "low": ha_low,
+            "close": ha_close,
         },
     )
 
@@ -50,9 +35,7 @@ def heikinashi(bars):
         result["close"], result["low"], result["open"], result["high"]
     )
     result["candle"] = np.vectorize(_candle_type)(result["open"], result["close"])
-    result["reversal"] = np.vectorize(_reversal)(
-        result["candle"], shift(result["candle"], 1, cval=np.nan)
-    )
+    result["reversal"] = np.vectorize(_reversal)(result["candle"], result["candle"].shift(1))
 
     result["lower_wick"] = np.vectorize(_wick_length)(
         result["close"], result["low"], result["open"], result["high"], False

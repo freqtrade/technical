@@ -1,5 +1,5 @@
 # serializer version: 1
-# name: test_indicators_generic_interface[bounce-ndarray]
+# name: test_indicators_generic_interface[bounce-series]
   '''
   date,open,high,low,close,volume,bounce
   2017-11-14 06:06:00+00:00,0.0026029300,0.0026100000,0.0026001100,0.0026100000,511.3714885800,0
