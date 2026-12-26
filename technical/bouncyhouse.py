@@ -6,41 +6,6 @@ import numpy as np
 from pandas import DataFrame, Series
 
 
-def _touch(high, low, level, open, close):
-    """
-    was the given level touched
-    :param high:
-    :param low:
-    :param level:
-    :return:
-    """
-    if high > level and low < level:
-        if open >= close:
-            return -1
-        else:
-            return 1
-    else:
-        return 0
-
-
-def _bounce(open, close, level, previous_touch):
-    """
-    did we bounce above the given level
-    :param open:
-    :param close:
-    :param level:
-    :param previous_touch
-    :return:
-    """
-
-    if previous_touch == 1 and open > level and close > level:
-        return 1
-    elif previous_touch == 1 and open < level and close < level:
-        return -1
-    else:
-        return 0
-
-
 def bounce(dataframe: DataFrame, level) -> Series:
     """
 
@@ -54,9 +19,14 @@ def bounce(dataframe: DataFrame, level) -> Series:
 
     open = dataframe["open"]
     close = dataframe["close"]
-    touch = touches(dataframe, level).shift(1)
+    touched_up = touches(dataframe, level).shift(1) == 1
+    above = (open > level) & (close > level)
+    below = (open < level) & (close < level)
 
-    return Series(np.vectorize(_bounce)(open, close, level, touch), index=dataframe.index)
+    return Series(
+        np.select([touched_up & above, touched_up & below], [1, -1], default=0),
+        index=dataframe.index,
+    )
 
 
 def touches(dataframe: DataFrame, level) -> Series:
@@ -76,4 +46,7 @@ def touches(dataframe: DataFrame, level) -> Series:
     high = dataframe["high"]
     low = dataframe["low"]
 
-    return Series(np.vectorize(_touch)(high, low, level, open, close), index=dataframe.index)
+    touched = (high > level) & (low < level)
+    direction = np.where(open >= close, -1, 1)
+
+    return Series(np.where(touched, direction, 0), index=dataframe.index)
