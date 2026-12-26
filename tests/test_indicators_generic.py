@@ -45,6 +45,7 @@ from tests.helpers import indicator_case
         indicator_case(ftt.tv_hma, "series", 10),
         indicator_case(ftt.tv_wma, "series", 10),
         indicator_case(ftt.tv_alma, "series"),
+        indicator_case(ftt.tv_alma, "series", id_suffix="gaussian", length=9, offset=0.85, sigma=6),
         indicator_case(ftt.vfi, "tuple"),
         indicator_case(ftt.vpci, "series"),
         indicator_case(ftt.vpcii, "series"),
