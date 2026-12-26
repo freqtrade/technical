@@ -60,7 +60,7 @@ def test_indicators_generic_interface(
 ):
     assert 13680 == len(testdata_1m_btc)
     # Ensure all builtin indicators have the same interface
-    input_df = testdata_1m_btc.iloc[-1000:].copy()
+    input_df = testdata_1m_btc.iloc[-1000:].reset_index(drop=True)
     res = function(input_df, *args, **kwargs)
 
     final_result = None

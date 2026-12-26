@@ -177,7 +177,7 @@ def laguerre(dataframe, gamma=0.75, smooth=1, debug=False) -> Series:
         else:
             lrsi_l.append(0)
 
-    return Series(lrsi_l)
+    return Series(lrsi_l, index=dataframe.index)
 
 
 ########################################
@@ -1354,7 +1354,10 @@ def tv_alma(
     weights /= weights.sum()  # Normalize the weights
 
     alma = np.convolve(dataframe[field], weights[::-1], mode="valid")
-    return Series(np.pad(alma, (length - 1, 0), mode="constant", constant_values=np.nan))
+    return Series(
+        np.pad(alma, (length - 1, 0), mode="constant", constant_values=np.nan),
+        index=dataframe.index,
+    )
 
 
 def tv_trama(dataframe: DataFrame, length: int = 99, field="close") -> Series:
