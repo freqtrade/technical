@@ -25,155 +25,31 @@ def heikinashi(bars):
     )
 
     # useful little helpers
-    result["flat_bottom"] = np.vectorize(_flat_bottom)(
-        result["close"], result["low"], result["open"], result["high"]
-    )
-    result["flat_top"] = np.vectorize(_flat_top)(
-        result["close"], result["low"], result["open"], result["high"]
-    )
-    result["small_body"] = np.vectorize(_small_body)(
-        result["close"], result["low"], result["open"], result["high"]
-    )
-    result["candle"] = np.vectorize(_candle_type)(result["open"], result["close"])
-    result["reversal"] = np.vectorize(_reversal)(result["candle"], result["candle"].shift(1))
+    is_green = ha_close > ha_open
+    upper_wick = np.where(is_green, ha_high - ha_close, ha_high - ha_open)
+    lower_wick = np.where(is_green, ha_open - ha_low, ha_close - ha_low)
 
-    result["lower_wick"] = np.vectorize(_wick_length)(
-        result["close"], result["low"], result["open"], result["high"], False
+    # 1 if flat and green, -1 if flat and red, 0 if not flat
+    result["flat_bottom"] = np.select([ha_open == ha_low, ha_close == ha_low], [1, -1], default=0)
+    result["flat_top"] = np.select([ha_high == ha_close, ha_high == ha_open], [1, -1], default=0)
+    # 1 if the wicks are longer than the body
+    result["small_body"] = np.where(upper_wick + lower_wick > abs(ha_close - ha_open), 1, 0)
+    # 1 on green, -1 on red
+    result["candle"] = np.where(is_green, 1, -1)
+    # 1 if red to green, -1 if green to red, 0 if there's no reversal
+    prior_candle = result["candle"].shift(1)
+    result["reversal"] = np.select(
+        [
+            (result["candle"] == 1) & (prior_candle == -1),
+            (result["candle"] == -1) & (prior_candle == 1),
+        ],
+        [1, -1],
+        default=0,
     )
-    result["upper_wick"] = np.vectorize(_wick_length)(
-        result["close"], result["low"], result["open"], result["high"], True
-    )
+
+    result["lower_wick"] = lower_wick
+    result["upper_wick"] = upper_wick
     return result
-
-
-def _reversal(current, prior):
-    """
-    do we observe a reversal
-    :param current:
-    :param prior:
-    :return:
-         1 if red to green
-         0 if none
-        -1 if green to red
-    """
-    if current == 1 and prior == -1:
-        return 1
-    elif current == -1 and prior == 1:
-        return -1
-    else:
-        return 0
-
-
-def _candle_type(open, close):
-    """
-
-    :param open:
-    :param close:
-    :return: 1 on green, -1 on red
-    """
-    if open < close:
-        return 1
-    else:
-        return -1
-
-
-def _wick_length(close, low, open, high, upper):
-    """
-    :param close:
-    :param low:
-    :param open:
-    :param high:
-    :return:
-
-    """
-
-    if close > open:
-        top_wick = high - close
-        bottom_wick = open - low
-
-    else:
-        top_wick = high - open
-        bottom_wick = close - low
-
-    if upper:
-        return top_wick
-    else:
-        return bottom_wick
-
-
-def _small_body(close, low, open, high):
-    """
-    do we have a small body in relation to the wicks
-    :param close:
-    :param low:
-    :param open:
-    :param high:
-    :return:
-      0 if no
-      1 if yes (wicks are longer than body)
-
-    """
-    size = abs(close - open)
-
-    if close > open:
-        top_wick = high - close
-        bottom_wick = open - low
-
-    else:
-        top_wick = high - open
-        bottom_wick = close - low
-
-    wick_size = top_wick + bottom_wick
-
-    if wick_size > size:
-        return 1
-    else:
-        return 0
-
-
-def _flat_top(close, low, open, high):
-    """
-    do we have a flat top
-
-    :param close:
-    :param low:
-    :param open:
-    :param high:
-    :return: 1 if flat and green candle
-             0 if no flat top
-            -1 of flat top and red candle
-
-    """
-    if high == close:
-        return 1
-    elif high == open:
-        return -1
-    else:
-        return 0
-
-
-def _flat_bottom(close, low, open, high):
-    """
-    do we have a flat bottom
-    :param close:
-    :param low:
-    :param open:
-    :param high:
-    :return:
-        1 flat and green
-       -1 flat and red
-        0 not flat
-    """
-    if open == low:
-        return 1
-    elif close == low:
-        return -1
-    else:
-        return 0
-
-
-def _body_size(open, close):
-    return abs(open - close)
 
 
 def doji(dataframe, exact=False):
