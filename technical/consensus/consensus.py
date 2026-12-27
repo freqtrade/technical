@@ -553,9 +553,9 @@ class Consensus:
         name = f"{prefix}_{period}"
         dataframe[name] = ta.MOM(dataframe, timeperiod=period)
 
-        dataframe.loc[(dataframe[name] > 100), f"buy_{name}"] = 1 * impact_buy
+        dataframe.loc[(dataframe[name] > 0), f"buy_{name}"] = 1 * impact_buy
 
-        dataframe.loc[(dataframe[name] < 100), f"sell_{name}"] = 1 * impact_sell
+        dataframe.loc[(dataframe[name] < 0), f"sell_{name}"] = 1 * impact_sell
 
     def evaluate_adx(
         self, period=14, prefix="adx", trend_line=25, use_di=True, impact_buy=1, impact_sell=1
