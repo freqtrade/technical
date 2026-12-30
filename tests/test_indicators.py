@@ -49,6 +49,29 @@ def test_chaikin_money_flow(testdata_1m_btc):
     assert result.max() <= 1
 
 
+def test_chaikin_money_flow_flat_candles():
+    from pandas import DataFrame
+
+    from technical.indicators import chaikin_money_flow
+
+    # Candle 2 is flat without volume, as created by freqtrade to fill gaps.
+    # Candle 5 is flat with volume.
+    dataframe = DataFrame(
+        {
+            "high": [12.0, 12.0, 11.0, 14.0, 12.0, 11.0, 12.0],
+            "low": [10.0, 8.0, 11.0, 10.0, 8.0, 11.0, 8.0],
+            "close": [12.0, 11.0, 11.0, 11.0, 8.0, 11.0, 12.0],
+            "volume": [10.0, 20.0, 0.0, 20.0, 10.0, 10.0, 20.0],
+        }
+    )
+    # Money flow volume per candle: 10, 10, 0, -10, -10, 0, 20
+    expected = [numpy.nan, numpy.nan, 20 / 30, 0 / 40, -20 / 30, -20 / 40, 10 / 40]
+
+    result = chaikin_money_flow(dataframe, 3)
+
+    assert numpy.allclose(result, expected, equal_nan=True)
+
+
 def test_fibonacci_retracements(testdata_1m_btc):
     from technical.indicators import fibonacci_retracements
 
