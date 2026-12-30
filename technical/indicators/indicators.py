@@ -1123,11 +1123,14 @@ def PMAX(dataframe, period=10, multiplier=3, length=12, MAtype=1, src=1):
     Pinescript Author: KivancOzbilgic
 
     Args :
-        df : Pandas DataFrame with the columns ['date', 'open', 'high', 'low', 'close', 'volume']
+        dataframe : Pandas DataFrame with the columns ['date', 'open', 'high', 'low', 'close', 'volume']
         period : Integer indicates the period of computation in terms of number of candles
         multiplier : Integer indicates value to multiply the ATR
         length: moving averages length
         MAtype: type of the moving average
+        src: price used by EMA, DEMA, T3, SMA and TEMA. Use 1 for close (default),
+            2 for the average of high and low, or 3 for the average of open, high, low and close.
+            VIDYA, WMA and VWMA use the DataFrame directly.
 
     Returns :
         df : Pandas DataFrame with new columns added for
