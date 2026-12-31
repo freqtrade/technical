@@ -1,5 +1,6 @@
-import freqtrade.vendor.qtpylib.indicators as qtpylib
 import pandas as pd
+
+from technical import qtpylib
 
 """
 Indicators for Freqtrade
