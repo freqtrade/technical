@@ -3,7 +3,8 @@ from pandas import DataFrame, Series
 
 import technical.indicators as ftt
 from technical.bouncyhouse import bounce, touches
-from technical.candles import heikinashi
+from technical.candles import doji, heikinashi
+from technical.pivots_points import pivots_points
 from tests.helpers import indicator_case
 
 
@@ -44,10 +45,18 @@ from tests.helpers import indicator_case
         indicator_case(ftt.td_sequential, "df"),
         indicator_case(ftt.dema, "series", 10),
         indicator_case(ftt.tema, "series", 10),
+        indicator_case(
+            ftt.zema,
+            "series",
+            10,
+            marks=pytest.mark.filterwarnings("ignore:zema is deprecated:FutureWarning"),
+        ),
         indicator_case(ftt.tv_hma, "series", 10),
         indicator_case(ftt.tv_wma, "series", 10),
         indicator_case(ftt.tv_alma, "series"),
         indicator_case(ftt.tv_alma, "series", id_suffix="gaussian", length=9, offset=0.85, sigma=6),
+        indicator_case(ftt.tv_trama, "series"),
+        indicator_case(ftt.tv_trama, "series", id_suffix="20", length=20),
         indicator_case(ftt.vfi, "tuple"),
         indicator_case(ftt.vpci, "series"),
         indicator_case(ftt.vpcii, "series"),
@@ -57,6 +66,9 @@ from tests.helpers import indicator_case
         indicator_case(ftt.supertrend, "tuple"),
         indicator_case(ftt.rma, "series", 14),
         indicator_case(heikinashi, "new_df"),
+        indicator_case(doji, "series"),
+        indicator_case(doji, "series", id_suffix="exact", exact=True),
+        indicator_case(pivots_points, "new_df"),
         # Level is chosen to contain touches and bounces in both directions
         indicator_case(bounce, "series", 0.0026),
         indicator_case(touches, "series", 0.0026),
