@@ -41,7 +41,8 @@ from tests.helpers import indicator_case
         indicator_case(ftt.osc, "series"),
         # indicator_case(ftt.return_on_investment, "series"),
         indicator_case(ftt.sma, "series", 10),
-        # indicator_case(ftt.stc, "series"),  # disabled for slightly different results on ARM
+        indicator_case(ftt.stc, "series"),
+        indicator_case(ftt.stc, "series", id_suffix="factor", length=12, factor=0.3),
         indicator_case(ftt.td_sequential, "df"),
         indicator_case(ftt.dema, "series", 10),
         indicator_case(ftt.tema, "series", 10),

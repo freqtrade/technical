@@ -691,7 +691,60 @@ def vfi(dataframe, length=130, coef=0.2, vcoef=2.5, signalLength=5, smoothVFI=Fa
     return df["vfi"], df["vfima"], df["vfi_hist"]
 
 
-def stc(dataframe, fast=23, slow=50, length=10):
+def stc(dataframe, fast=23, slow=50, length=10, factor=0.5) -> Series:
+    """
+    Schaff Trend Cycle (STC) by Doug Schaff.
+
+    Implementation follows Schaff's published EasyLanguage code, as printed in
+    Brian Twomey, "The Schaff Trend Cycle" (Technical Analysis of Stocks & Commodities):
+    https://c.mql5.com/forextsd/forum/70/the_schaff_trend_cycle.pdf
+    Equivalent to the TradingView implementation by everget (with %D lengths of 3,
+    as ema(x, 3) smooths with alpha = 2 / (3 + 1) = 0.5):
+    https://www.tradingview.com/v/UkWZRgLG/
+
+    MACD = EMA(close, fast) - EMA(close, slow)
+    1st pass: %K stochastic of MACD over `length`, smoothed recursively with `factor`
+    2nd pass: %K stochastic of that smoothed series over `length`, smoothed again
+    If the range of a stochastic window is 0, the previous %K value is kept.
+
+    :param dataframe: Dataframe containing a "close" column
+    :param fast: Fast EMA period
+    :param slow: Slow EMA period
+    :param length: Cycle length (stochastic lookback)
+    :param factor: Smoothing factor applied after each stochastic pass
+    :return: Series with values between 0 and 100
+    """
+    import talib.abstract as ta
+
+    def _stoch_smooth(series: Series) -> Series:
+        lowest = series.rolling(window=length).min()
+        value_range = series.rolling(window=length).max() - lowest
+        frac = (100 * (series - lowest) / value_range).where(value_range > 0).ffill()
+        return frac.ewm(alpha=factor, adjust=False).mean()
+
+    macd = Series(
+        ta.EMA(dataframe, timeperiod=fast) - ta.EMA(dataframe, timeperiod=slow),
+        index=dataframe.index,
+    )
+    return _stoch_smooth(_stoch_smooth(macd)).rename("stc")
+
+
+def stc_barchart(dataframe, fast=23, slow=50, length=10):
+    """
+    Legacy "Schaff Trend Cycle" implementation, based on the formula from
+    https://www.barchart.com/education/technical-indicators/schaff_trend_cycle
+
+    WARNING: This is NOT a correct Schaff Trend Cycle.
+    The barchart formula is dimensionally inconsistent (subtracts a 0-100 stochastic
+    from MACD price units), and this implementation additionally reads "%K (MACD)" as a
+    multiplication (%K * MACD), so MACD cancels out and the result is
+    100 * (1 - %K) / (%D - %K).
+    The denominator crosses 0 whenever %K crosses %D, so the output is unbounded,
+    frequently +/-inf and numerically unstable.
+    Kept for backwards compatibility only - use `stc` instead.
+
+    Note: Adds a "stc" column to the passed in dataframe.
+    """
     # First, the 23-period and the 50-period EMA and the MACD values are calculated:
     # EMA1 = EMA (Close, Short Length);
     # EMA2 = EMA (Close, Long Length);
