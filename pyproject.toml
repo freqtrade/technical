@@ -78,15 +78,12 @@ exclude = '''
 )
 '''
 
-[tool.isort]
-line_length = 100
-
-
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
 extend-select = [
+  "I",      # isort
   "TID",    # flake8-tidy-imports
   # "EXE",  # flake8-executable
   "YTT",    # flake8-2020
