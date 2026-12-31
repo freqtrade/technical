@@ -3,12 +3,7 @@
 import pandas as pd
 import talib as ta
 
-from technical.indicator_helpers import (
-    ehlers_super_smoother,
-    fishers_inverse,
-    went_down,
-    went_up,
-)
+from technical.indicator_helpers import ehlers_super_smoother, fishers_inverse, went_down, went_up
 
 
 def test_went_up():
