@@ -243,9 +243,9 @@ class Consensus:
         name = f"{prefix}_{field}_{period}"
         dataframe[name] = talib.HMA(dataframe[field], timeperiod=period)
 
-        dataframe.loc[(dataframe[name] > dataframe[field]), f"buy_{name}"] = 1 * impact_buy
+        dataframe.loc[(dataframe[name] < dataframe[field]), f"buy_{name}"] = 1 * impact_buy
 
-        dataframe.loc[(dataframe[name] < dataframe[field]), f"sell_{name}"] = 1 * impact_sell
+        dataframe.loc[(dataframe[name] > dataframe[field]), f"sell_{name}"] = 1 * impact_sell
 
     def evaluate_vwma(self, period=9, prefix="vwma", impact_buy=1, impact_sell=1):
         """
@@ -262,9 +262,9 @@ class Consensus:
         name = f"{prefix}_{period}"
         dataframe[name] = vwma(dataframe, period)
 
-        dataframe.loc[(dataframe[name] > dataframe["close"]), f"buy_{name}"] = 1 * impact_buy
+        dataframe.loc[(dataframe[name] < dataframe["close"]), f"buy_{name}"] = 1 * impact_buy
 
-        dataframe.loc[(dataframe[name] < dataframe["close"]), f"sell_{name}"] = 1 * impact_sell
+        dataframe.loc[(dataframe[name] > dataframe["close"]), f"sell_{name}"] = 1 * impact_sell
 
     def evaluate_tema(self, period, field="close", prefix="tema", impact_buy=1, impact_sell=1):
         """
@@ -488,8 +488,8 @@ class Consensus:
         # price is above the cloud
         dataframe.loc[
             (
-                (dataframe[f"{name}_senkou_span_a"] > dataframe["open"])
-                & (dataframe[f"{name}_senkou_span_b"] > dataframe["open"])
+                (dataframe[f"{name}_senkou_span_a"] < dataframe["open"])
+                & (dataframe[f"{name}_senkou_span_b"] < dataframe["open"])
             ),
             f"buy_{name}",
         ] = impact_buy
@@ -497,8 +497,8 @@ class Consensus:
         # price is below the cloud
         dataframe.loc[
             (
-                (dataframe[f"{name}_senkou_span_a"] < dataframe["open"])
-                & (dataframe[f"{name}_senkou_span_b"] < dataframe["open"])
+                (dataframe[f"{name}_senkou_span_a"] > dataframe["open"])
+                & (dataframe[f"{name}_senkou_span_b"] > dataframe["open"])
             ),
             f"sell_{name}",
         ] = impact_sell
