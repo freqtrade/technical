@@ -11,6 +11,7 @@ from pandas import DataFrame, Series
 
 from .overlap_studies import sma, vwma
 
+
 ########################################
 #
 # Pattern Recognition Functions
@@ -748,11 +749,11 @@ def stc_barchart(dataframe, fast=23, slow=50, length=10):
     # First, the 23-period and the 50-period EMA and the MACD values are calculated:
     # EMA1 = EMA (Close, Short Length);
     # EMA2 = EMA (Close, Long Length);
-    # MACD = EMA1 – EMA2.
+    # MACD = EMA1 - EMA2.
     # Second, the 10-period Stochastic from the MACD values is calculated:
     # %K (MACD) = %KV (MACD, 10);
     # %D (MACD) = %DV (MACD, 10);
-    # Schaff = 100 x (MACD – %K (MACD)) / (%D (MACD) – %K (MACD))
+    # Schaff = 100 x (MACD - %K (MACD)) / (%D (MACD) - %K (MACD))
 
     import talib.abstract as ta
 
@@ -865,7 +866,7 @@ def return_on_investment(dataframe, decimals=2) -> DataFrame:
         # get chunks starting with a buy signal
         # everything before the first buy signal is discarded
         buy_chunks = np.split(close, buy_idx)[1:]
-        for idx, chunk in zip(buy_idx, buy_chunks):
+        for idx, chunk in zip(buy_idx, buy_chunks, strict=True):
             # round ROI to avoid float accuracy problems
             chunk_roi = np.round(100.0 * (chunk / chunk[0] - 1.0), decimals)
             roi[idx : idx + len(chunk)] = chunk_roi
@@ -1083,8 +1084,8 @@ def MADR(dataframe, length=21, stds_dist=2, matype="sma"):
     But the bollinger band is not normal distribution to close price.
     Moving average deviation rate is normal distribution.
 
-    This indicator will define upper and lower bounds based of stds-σ standard deviation of rate column.
-    If it exceeds stds-σ, it is a trading opportunity.
+    This indicator will define upper and lower bounds based of stds-σ standard deviation of
+    rate column. If it exceeds stds-σ, it is a trading opportunity.
 
     """
 
@@ -1326,14 +1327,14 @@ def tv_wma(dataframe: DataFrame, length: int = 9, field="close") -> Series:
         data = dataframe[field]
 
     norm = 0
-    sum = 0
+    weighted_sum = 0
 
     for i in range(1, length - 1):
         weight = (length - i) * length
         norm = norm + weight
-        sum = sum + data.shift(i) * weight
+        weighted_sum = weighted_sum + data.shift(i) * weight
 
-    tv_wma = sum / norm if (norm != 0) else 0
+    tv_wma = weighted_sum / norm if (norm != 0) else 0
     return tv_wma
 
 

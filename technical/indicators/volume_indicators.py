@@ -1,6 +1,4 @@
-"""
-Volume indicators
-"""
+"""Volume indicators"""
 
 ########################################
 #

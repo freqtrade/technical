@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -7,7 +8,7 @@ from technical.util import resample_to_interval, resampled_merge, ticker_history
 
 
 def test_ticker_to_dataframe():
-    with open("tests/testdata/UNITTEST_BTC-1m.json") as data_file:
+    with Path("tests/testdata/UNITTEST_BTC-1m.json").open() as data_file:
         data = ticker_history_to_dataframe(json.load(data_file))
         assert len(data) > 0
 

@@ -1,10 +1,9 @@
-"""
-Overlap studies
-"""
+"""Overlap studies"""
 
 import talib.abstract as ta
 from numpy import nan, ndarray
 from pandas import DataFrame, Series
+
 
 ########################################
 #
@@ -67,16 +66,14 @@ def zema(dataframe, period, field="close"):
     """
     import warnings
 
-    warnings.warn("zema is deprecated, use dema instead", FutureWarning)
+    warnings.warn("zema is deprecated, use dema instead", FutureWarning, stacklevel=2)
 
     return dema(dataframe, period, field)
 
 
 # EMA                  Exponential Moving Average
 def ema(dataframe: DataFrame, period: int, field="close") -> Series:
-    """
-    Wrapper around talib ema (using the abstract interface)
-    """
+    """Wrapper around talib ema (using the abstract interface)"""
     import talib.abstract as ta
 
     return ta.EMA(dataframe, timeperiod=period, price=field)

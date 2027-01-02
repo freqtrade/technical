@@ -2,6 +2,7 @@ import pandas as pd
 
 from technical import qtpylib
 
+
 """
 Indicators for Freqtrade
 author@: Gerald Lonlas

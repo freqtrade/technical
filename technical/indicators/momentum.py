@@ -1,6 +1,4 @@
-"""
-Momentum indicators
-"""
+"""Momentum indicators"""
 
 ########################################
 #

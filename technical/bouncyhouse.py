@@ -1,6 +1,4 @@
-"""
-helper file for calculating touches and bounces of or under supports and resistances
-"""
+"""helper file for calculating touches and bounces of or under supports and resistances"""
 
 import numpy as np
 from pandas import DataFrame, Series
@@ -17,11 +15,11 @@ def bounce(dataframe: DataFrame, level) -> Series:
      -1 if it bounces below
     """
 
-    open = dataframe["open"]
+    open_ = dataframe["open"]
     close = dataframe["close"]
     touched_up = touches(dataframe, level).shift(1) == 1
-    above = (open > level) & (close > level)
-    below = (open < level) & (close < level)
+    above = (open_ > level) & (close > level)
+    below = (open_ < level) & (close < level)
 
     return Series(
         np.select([touched_up & above, touched_up & below], [1, -1], default=0),
@@ -41,12 +39,12 @@ def touches(dataframe: DataFrame, level) -> Series:
     -1 if it touches and closes below
     """
 
-    open = dataframe["open"]
+    open_ = dataframe["open"]
     close = dataframe["close"]
     high = dataframe["high"]
     low = dataframe["low"]
 
     touched = (high > level) & (low < level)
-    direction = np.where(open >= close, -1, 1)
+    direction = np.where(open_ >= close, -1, 1)
 
     return Series(np.where(touched, direction, 0), index=dataframe.index)

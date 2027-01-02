@@ -119,7 +119,7 @@ def test_indicators_generic_interface(
         assert res.index.equals(input_df.index)
         final_result = input_df.join(res.add_prefix(f"{function.__name__}_"))
     else:
-        assert False
+        pytest.fail(f"Unknown responsetype: {responsetype}")
 
     # Ensure full output is serialized
     # can probably be removed once https://github.com/syrupy-project/syrupy/issues/887

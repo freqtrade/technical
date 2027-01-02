@@ -82,17 +82,50 @@ exclude = '''
 line-length = 100
 
 [tool.ruff.lint]
+# Extends ruff's default rule set (`select` is intentionally not set).
 extend-select = [
+  "B",      # bugbear
+  # "N",    # pep8-naming
+  "F",      # pyflakes
+  "E",      # pycodestyle
+  "W",      # pycodestyle
+  "UP",     # pyupgrade
   "I",      # isort
+  "A",      # flake8-builtins
   "TID",    # flake8-tidy-imports
   # "EXE",  # flake8-executable
   "YTT",    # flake8-2020
-  # "DTZ",  # flake8-datetimez
+  "S",      # flake8-bandit
   # "RSE",  # flake8-raise
   # "TCH",  # flake8-type-checking
-  # "PTH",  # flake8-use-pathlib
+  "PTH",    # flake8-use-pathlib
+  "RUF",    # ruff
   "NPY",    # numpy
+  "DTZ",    # flake8-datetimez
+  "D200",   # pydocstyle - one-line docstring should fit on one line
 ]
+
+extend-ignore = [
+  "RUF005",  # list concatenation
+]
+
+# Used as math symbol in docstrings
+allowed-confusables = ["σ"]
+
+[tool.ruff.lint.per-file-ignores]
+# Star imports are used to re-export the public API
+"technical/indicators/__init__.py" = ["F403"]
+"technical/qtpylib.py" = ["F403"]
+"technical/vendor/**/*.py" = [
+  "DTZ007",  # Use timezone-aware datetime objects
+]
+"tests/**/*.py" = [
+  "S101",  # allow assert in tests
+  "S603",  # `subprocess` call: check for execution of untrusted input
+]
+
+[tool.ruff.lint.isort]
+lines-after-imports = 2
 
 
 [tool.flake8]

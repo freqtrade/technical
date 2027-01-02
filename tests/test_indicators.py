@@ -94,7 +94,7 @@ def test_return_on_investment():
         ]
     )
 
-    for buy, roi in zip(buys, rois):
+    for buy, roi in zip(buys, rois, strict=True):
         dataframe = DataFrame()
         dataframe["close"] = close
         dataframe["buy"] = buy

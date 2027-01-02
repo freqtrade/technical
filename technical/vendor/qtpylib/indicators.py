@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 from pandas.core.base import PandasObject
 
+
 # =============================================
 warnings.simplefilter(action="ignore", category=RuntimeWarning)
 
@@ -416,9 +417,7 @@ def rolling_vwap(bars, window=200, min_periods=None):
 
 
 def rsi(series, window=14):
-    """
-    compute the n period relative strength indicator
-    """
+    """compute the n period relative strength indicator"""
 
     # 100-(100/relative_strength)
     deltas = np.diff(series)
@@ -552,9 +551,7 @@ def keltner_channel(bars, window=14, atrs=2):
 
 
 def roc(series, window=14):
-    """
-    compute rate of change
-    """
+    """compute rate of change"""
     res = (series - series.shift(window)) / series.shift(window)
     return pd.Series(index=series.index, data=res)
 
